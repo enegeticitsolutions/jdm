@@ -183,21 +183,38 @@ const CareerSection = ({ jobs }) => {
                           className="job-description" 
                           dangerouslySetInnerHTML={{ __html: job.description }} 
                         />
-                        {job.key_points && job.key_points.length > 0 && (
-                          <div className="job-key-points mt-3 mb-3">
-                            <h6 style={{ fontSize: "15px", fontWeight: "700", color: "#1f2937", marginBottom: "8px" }}>
-                              Key Points:
-                            </h6>
-                            <ul style={{ listStyle: "none", paddingLeft: "0", margin: "0" }}>
-                              {job.key_points.map((point, idx) => (
-                                <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "6px" }}>
-                                  <i className="fa-solid fa-circle-check" style={{ color: "var(--theme)", marginTop: "4px", fontSize: "14px" }} />
-                                  <span style={{ fontSize: "14px", color: "#4b5563", lineHeight: "1.5" }}>{point}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                        {job.key_points && job.key_points.length > 0 && (() => {
+                          const joinedContent = job.key_points.join("\n");
+                          const hasBlockHtml = /<(h[1-6]|ul|ol|li|p|div|table|blockquote)\b/i.test(joinedContent);
+
+                          if (hasBlockHtml) {
+                            return (
+                              <div
+                                className="job-key-points-html mt-3 mb-3"
+                                dangerouslySetInnerHTML={{ __html: joinedContent }}
+                              />
+                            );
+                          }
+
+                          return (
+                            <div className="job-key-points mt-3 mb-3">
+                              <h6 style={{ fontSize: "15px", fontWeight: "700", color: "#1f2937", marginBottom: "8px" }}>
+                                Key Points:
+                              </h6>
+                              <ul style={{ listStyle: "none", paddingLeft: "0", margin: "0" }}>
+                                {job.key_points.map((point, idx) => (
+                                  <li key={idx} style={{ display: "flex", alignItems: "flex-start", gap: "8px", marginBottom: "6px" }}>
+                                    <i className="fa-solid fa-circle-check" style={{ color: "var(--theme)", marginTop: "4px", fontSize: "14px" }} />
+                                    <span
+                                      style={{ fontSize: "14px", color: "#4b5563", lineHeight: "1.5" }}
+                                      dangerouslySetInnerHTML={{ __html: point }}
+                                    />
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          );
+                        })()}
                         <button
                           onClick={() => handleApplyClick(job)}
                           className="theme-btn apply-btn wow fadeInUp"
@@ -381,6 +398,39 @@ const CareerSection = ({ jobs }) => {
         .form-group input[readonly] {
           background: #f5f5f5;
           cursor: not-allowed;
+        }
+        .job-key-points-html {
+          color: #4b5563;
+          font-size: 14px;
+          line-height: 1.6;
+        }
+        .job-key-points-html :global(h1),
+        .job-key-points-html :global(h2),
+        .job-key-points-html :global(h3),
+        .job-key-points-html :global(h4),
+        .job-key-points-html :global(h5),
+        .job-key-points-html :global(h6) {
+          font-size: 15px;
+          font-weight: 700;
+          color: #1f2937;
+          margin-top: 10px;
+          margin-bottom: 6px;
+        }
+        .job-key-points-html :global(ul) {
+          list-style-type: disc;
+          padding-left: 20px;
+          margin-bottom: 10px;
+        }
+        .job-key-points-html :global(ol) {
+          list-style-type: decimal;
+          padding-left: 20px;
+          margin-bottom: 10px;
+        }
+        .job-key-points-html :global(li) {
+          margin-bottom: 4px;
+        }
+        .job-key-points-html :global(p) {
+          margin-bottom: 6px;
         }
       `}</style>
     </>

@@ -11,11 +11,17 @@ const fetchJobs = async () => {
 
   console.log("Fetched Jobs Data:", data);
   return data.map((job) => ({
+    id: job.id,
     title: job.title || "Untitled Position",
     location: job.location || "Unknown Location",
     type: job.type || "Full-Time",
     description: job.description || "No description available.",
-    applyLink: job.applyLink || job.url || "#",
+    key_points: Array.isArray(job.key_points)
+      ? job.key_points
+      : typeof job.key_points === "string" && job.key_points.trim()
+      ? [job.key_points]
+      : [],
+    applyLink: job.applyLink || job.apply_link || job.url || "#",
   }));
 };
 
