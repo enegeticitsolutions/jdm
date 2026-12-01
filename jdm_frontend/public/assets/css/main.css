@@ -1254,21 +1254,47 @@ span {
 .jobs-grid {
   /* display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); */
-  justify-content: center;
+  justify-content: flex-start;
   display: flex;
   flex-direction: column;
   gap: 20px;
   max-width: 1200px;
   margin: 0 auto;
-  min-height: 600px;
+  min-height: 300px;
   max-height: 750px;
+  overflow-y: auto;
   overflow-x: hidden;
+  padding: 20px;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--theme) #f1f5f9;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+}
+
+.jobs-grid::-webkit-scrollbar {
+  width: 8px;
+}
+
+.jobs-grid::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.jobs-grid::-webkit-scrollbar-thumb {
+  background: var(--theme);
+  border-radius: 8px;
+}
+
+.jobs-grid::-webkit-scrollbar-thumb:hover {
+  background: #9e1c22;
 }
 
 .job-card {
   background: white;
   padding: 20px;
+  flex-shrink: 0;
+  width: 100%;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 }
 

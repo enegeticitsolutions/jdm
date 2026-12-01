@@ -165,15 +165,14 @@ const CareerSection = ({ jobs }) => {
           <div className="container">
             <div className="row pt-1 justify-content-center align-items-center">
               <div className="col-lg-7 col-md-12">
-                <div className="jobs-grid p-3">
+                <div className="jobs-grid">
                   {jobs.length === 0 ? (
-                    <h3 className="text-center">No job listings available at the moment.</h3>
+                    <h3 className="text-center my-auto">No job listings available at the moment.</h3>
                   ) : (
                     jobs.map((job, index) => (
                       <div
-                        key={index}
-                        className="job-card wow fadeInUp text-left"
-                        data-wow-delay={`.${2 + index * 2}s`}
+                        key={job.id || index}
+                        className="job-card text-left"
                       >
                         <h3>{job.title}</h3>
                         <p>
@@ -334,14 +333,44 @@ const CareerSection = ({ jobs }) => {
         .text-left {
           text-align: left !important;
         }
+        .jobs-grid {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          gap: 20px;
+          min-height: 300px;
+          max-height: 750px;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 20px;
+          scrollbar-gutter: stable;
+          scrollbar-width: thin;
+          scrollbar-color: var(--theme) #f1f5f9;
+        }
+        .jobs-grid::-webkit-scrollbar {
+          width: 8px;
+        }
+        .jobs-grid::-webkit-scrollbar-track {
+          background: #f1f5f9;
+          border-radius: 8px;
+        }
+        .jobs-grid::-webkit-scrollbar-thumb {
+          background: var(--theme);
+          border-radius: 8px;
+        }
+        .jobs-grid::-webkit-scrollbar-thumb:hover {
+          background: #9e1c22;
+        }
         .job-card {
           background: #fff;
-          padding: 20px;
+          padding: 24px;
           box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
           transition: transform 0.3s;
+          flex-shrink: 0;
+          width: 100%;
         }
         .job-card:hover {
-          transform: translateY(-5px);
+          transform: translateY(-3px);
         }
         .apply-btn {
           padding: 10px 20px;
