@@ -104,13 +104,11 @@ export default function MobileMenu() {
 						<li>
 							<Link href="/careers">Career</Link>
 						</li>
-						{/* HIDDEN: Industries page temporarily disabled
 						{industrySpec?.is_industry && (
 							<li>
 								<Link href="/industry">Industries</Link>
 							</li>
 						)}
-						*/}
 						{/* <li>
 							<Link href="/project">
 								Projects
@@ -123,7 +121,6 @@ export default function MobileMenu() {
 							<a className="mean-expand" onClick={() => handleAccordion(5)} style={{ fontSize: 18 }}>
 								<i className="far fa-plus" /></a>
 						</li> */}
-						{/* HIDDEN: News page temporarily disabled
 						<li>
 							<Link href="/news">
 								News
@@ -135,7 +132,6 @@ export default function MobileMenu() {
 							<a className="mean-expand" onClick={() => handleAccordion(6)} style={{ fontSize: 18 }}>
 								<i className="far fa-plus" /></a>
 						</li>
-						*/}
 						<li className="mean-last">
 							<Link href="/contact">Contact Us</Link>
 						</li>

@@ -10,8 +10,7 @@ import Achivements from "@/components/sections/Achivements";
 import CtaBanner2 from "@/components/sections/CtaBanner2";
 // HIDDEN: Testimonials section temporarily disabled
 // import Testimonial2 from "@/components/sections/Testimonial2";
-// HIDDEN: News page temporarily disabled
-// import News2 from "@/components/sections/News2";
+import News2 from "@/components/sections/News2";
 import Loading from "./loading";
 import NotFound from "./not-found";
 
@@ -62,8 +61,7 @@ export default function Home2() {
       <CtaBanner2 />
       {/* HIDDEN: Testimonials section temporarily disabled */}
       {/* <Testimonial2 /> */}
-      {/* HIDDEN: News page temporarily disabled */}
-      {/* <News2 /> */}
+      {data?.is_news !== false && <News2 />}
     </Layout>
   );
 }

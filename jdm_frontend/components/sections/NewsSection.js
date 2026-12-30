@@ -67,10 +67,10 @@ export default function NewsSection() {
                   </h4>
                   <div className="author-items">
                     <div className="author-info">
-                      <img src={item.authorImage} alt={item.authorName} />
+                      {item.authorImage && <img src={item.authorImage} alt={item.authorName || "Author"} />}
                       <div className="content">
-                        <h6>{item.author}</h6>
-                        <p>{item.authorName}</p>
+                        <h6>{item.author || "Admin"}</h6>
+                        <p>{item.authorName || "JDM Group"}</p>
                       </div>
                     </div>
                     <Link href={`/news-details/${item.id}`} className="link-btn">

@@ -1,22 +1,51 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
-import { useNewsData } from "@/hooks/useNewsData"; // Your custom hook
+import { useNewsData } from "@/hooks/useNewsData";
 
 const ITEMS_PER_PAGE = 5;
 
 export default function NewsList() {
   const { data: newsItems, isLoading, isError, error } = useNewsData();
   const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState("");
 
-  if (isLoading) return <p>Loading news...</p>;
-  if (isError) return <p>Error: {error.message}</p>;
-  if (!newsItems || newsItems.length === 0) return <p>No news available.</p>;
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const tagParam = params.get("tag") || "";
+      if (tagParam) setSelectedTag(tagParam);
+    }
+  }, []);
+
+  const filteredItems = useMemo(() => {
+    if (!newsItems) return [];
+    return newsItems.filter((item) => {
+      const matchesTag =
+        !selectedTag ||
+        (Array.isArray(item.tags) &&
+          item.tags.some((t) => t.toLowerCase() === selectedTag.toLowerCase()));
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        item.title?.toLowerCase().includes(q) ||
+        item.short_description?.toLowerCase().includes(q) ||
+        item.category?.toLowerCase().includes(q);
+      return matchesTag && matchesSearch;
+    });
+  }, [newsItems, selectedTag, searchQuery]);
+
+  if (isLoading) return <p className="text-center py-5">Loading news...</p>;
+  if (isError) return <p className="text-center py-5">Error: {error.message}</p>;
+  if (!newsItems || newsItems.length === 0) {
+    return <p className="text-center py-5">We are launching the blogs soon.</p>;
+  }
 
   // Pagination calculations
-  const totalPages = Math.ceil(newsItems.length / ITEMS_PER_PAGE);
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
 
-  const paginatedItems = newsItems.slice(
+  const paginatedItems = filteredItems.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
     currentPage * ITEMS_PER_PAGE
   );
@@ -55,79 +84,102 @@ export default function NewsList() {
         <div className="row g-4">
           {/* Main news list */}
           <div className="col-12 col-lg-8">
+            {selectedTag && (
+              <div className="mb-4 d-flex align-items-center justify-content-between p-3 bg-light rounded">
+                <span>
+                  Filtered by tag: <strong>{selectedTag}</strong>
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={() => {
+                    setSelectedTag("");
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear filter
+                </button>
+              </div>
+            )}
             <div className="news-standard-wrapper">
-              {paginatedItems.map((item) => (
-                <div key={item.id} className="news-standard-items">
-                  <div className="news-thumb">
-                    <img src={item.image} alt={item.title} />
-                  </div>
-                  <div className="news-content">
-                    <ul className="date-list">
-                      <li>
-                        <i className="fa-regular fa-user" />
-                        {item.author || "Admin"}
-                      </li>
-                      <li>
-                        <i className="fa-regular fa-calendar-days" />
-                        {item.date || "Unknown Date"}
-                      </li>
-                      <li>
-                        <i className="fa-regular fa-calendar-days" />
-                        {item.category || "Uncategorized"}
-                      </li>
-                    </ul>
-                    <h3>
-                      <Link href={`/news-details/${item.id}`}>
-                        {item.title || "Untitled News"}
-                      </Link>
-                    </h3>
-                    <p>{item.short_description || "No description available."}</p>
-                    <div className="news-button">
-                      <Link href={`/news-details/${item.id}`} className="theme-btn mt-4">
-                        read more <i className="fa-regular fa-arrow-right" />
-                      </Link>
+              {paginatedItems.length === 0 ? (
+                <p>No matching news articles found.</p>
+              ) : (
+                paginatedItems.map((item) => (
+                  <div key={item.id} className="news-standard-items">
+                    <div className="news-thumb">
+                      <img src={item.image} alt={item.title} />
+                    </div>
+                    <div className="news-content">
+                      <ul className="date-list">
+                        <li>
+                          <i className="fa-regular fa-user" />
+                          {item.author || "Admin"}
+                        </li>
+                        <li>
+                          <i className="fa-regular fa-calendar-days" />
+                          {item.date || "Unknown Date"}
+                        </li>
+                        <li>
+                          <i className="fa-solid fa-tag" />
+                          {item.category || "General"}
+                        </li>
+                      </ul>
+                      <h3>
+                        <Link href={`/news-details/${item.id}`}>
+                          {item.title || "Untitled News"}
+                        </Link>
+                      </h3>
+                      <p>{item.short_description || "No description available."}</p>
+                      <div className="news-button">
+                        <Link href={`/news-details/${item.id}`} className="theme-btn mt-4">
+                          read more <i className="fa-regular fa-arrow-right" />
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
 
               {/* Pagination */}
-              <div className="page-nav-wrap wow fadeInUp" data-wow-delay=".3s">
-                <ul className="pagination">
-                  <li>
-                    <button
-                      className="page-numbers icon"
-                      onClick={() => goToPage(currentPage - 1)}
-                      disabled={currentPage === 1}
-                      aria-label="Previous Page"
-                    >
-                      <i className="fa-solid fa-arrow-left" />
-                    </button>
-                  </li>
-
-                  {Array.from({ length: totalPages }, (_, i) => (
-                    <li key={i + 1}>
+              {filteredItems.length > ITEMS_PER_PAGE && (
+                <div className="page-nav-wrap wow fadeInUp" data-wow-delay=".3s">
+                  <ul className="pagination">
+                    <li>
                       <button
-                        className={`page-numbers ${currentPage === i + 1 ? "current" : ""}`}
-                        onClick={() => goToPage(i + 1)}
+                        className="page-numbers icon"
+                        onClick={() => goToPage(currentPage - 1)}
+                        disabled={currentPage === 1}
+                        aria-label="Previous Page"
                       >
-                        {i + 1}
+                        <i className="fa-solid fa-arrow-left" />
                       </button>
                     </li>
-                  ))}
 
-                  <li>
-                    <button
-                      className="page-numbers icon"
-                      onClick={() => goToPage(currentPage + 1)}
-                      disabled={currentPage === totalPages}
-                      aria-label="Next Page"
-                    >
-                      <i className="fa-solid fa-arrow-right" />
-                    </button>
-                  </li>
-                </ul>
-              </div>
+                    {Array.from({ length: totalPages }, (_, i) => (
+                      <li key={i + 1}>
+                        <button
+                          className={`page-numbers ${currentPage === i + 1 ? "current" : ""}`}
+                          onClick={() => goToPage(i + 1)}
+                        >
+                          {i + 1}
+                        </button>
+                      </li>
+                    ))}
+
+                    <li>
+                      <button
+                        className="page-numbers icon"
+                        onClick={() => goToPage(currentPage + 1)}
+                        disabled={currentPage === totalPages}
+                        aria-label="Next Page"
+                      >
+                        <i className="fa-solid fa-arrow-right" />
+                      </button>
+                    </li>
+                  </ul>
+                </div>
+              )}
             </div>
           </div>
 
@@ -140,8 +192,21 @@ export default function NewsList() {
                   <h3>Search</h3>
                 </div>
                 <div className="search-widget">
-                  <form action="#">
-                    <input type="text" placeholder="Search here" />
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      setCurrentPage(1);
+                    }}
+                  >
+                    <input
+                      type="text"
+                      placeholder="Search here"
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setCurrentPage(1);
+                      }}
+                    />
                     <button type="submit">
                       <i className="fa-solid fa-magnifying-glass" />
                     </button>
@@ -177,20 +242,30 @@ export default function NewsList() {
               </div>
 
               {/* Popular Tags */}
-              <div className="single-sidebar-widget">
-                <div className="wid-title">
-                  <h3>Popular Tag</h3>
-                </div>
-                <div className="news-widget-categories">
-                  <div className="tagcloud">
-                    {popularTags.map((tag) => (
-                      <Link key={tag} href={`/news-details?tag=${encodeURIComponent(tag)}`}>
-                        {tag}
-                      </Link>
-                    ))}
+              {popularTags.length > 0 && (
+                <div className="single-sidebar-widget">
+                  <div className="wid-title">
+                    <h3>Popular Tag</h3>
+                  </div>
+                  <div className="news-widget-categories">
+                    <div className="tagcloud">
+                      {popularTags.map((tag) => (
+                        <Link
+                          key={tag}
+                          href={`/news?tag=${encodeURIComponent(tag)}`}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setSelectedTag(tag);
+                            setCurrentPage(1);
+                          }}
+                        >
+                          {tag}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>

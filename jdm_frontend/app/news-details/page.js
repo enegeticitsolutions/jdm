@@ -1,25 +1,9 @@
-import Layout from "@/components/layout/Layout";
-import NewsDetailsSection from "@/components/sections/NewsDetailsSection";
+import { redirect } from "next/navigation";
 
-export default async function NewsDetails({ params }) {
-  const { id } = params; // Get the dynamic id from the URL
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://api.jdmgroups.com";
-
-  // Fetch blog data for the specific id
-  let blogData = null;
-  try {
-    const response = await fetch(`${apiUrl}/blog/api/blogs/`, { cache: "no-store" });
-    const data = await response.json();
-    blogData = data.Blog.find((blog) => blog.id === parseInt(id)) || null;
-  } catch (error) {
-    console.error("Error fetching blog data:", error);
+export default function NewsDetails({ searchParams }) {
+  const tag = searchParams?.tag;
+  if (tag) {
+    redirect(`/news?tag=${encodeURIComponent(tag)}`);
   }
-
-  return (
-    <>
-      <Layout headerStyle={1} footerStyle={1} breadcrumbTitle="News Details" backgroundImage={"/assets/img/banner/blogs.jpg"}>
-        <NewsDetailsSection blogData={blogData} />
-      </Layout>
-    </>
-  );
+  redirect("/news");
 }

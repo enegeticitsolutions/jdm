@@ -48,6 +48,15 @@ export default function NewsDetailsSection({ blogData, recentPosts = [] }) {
                       {paragraph}
                     </p>
                   ))}
+                  {blogData?.long_description && (
+                    <div
+                      className="mt-3 mb-4"
+                      style={{ whiteSpace: "pre-line", lineHeight: "1.8" }}
+                      dangerouslySetInnerHTML={{
+                        __html: blogData.long_description.replace(/\n/g, "<br/>"),
+                      }}
+                    />
+                  )}
                   {blogData?.quote && (
                     <div className="hilight-text mt-4 mb-4">
                       <p>{blogData.quote}</p>
@@ -69,7 +78,7 @@ export default function NewsDetailsSection({ blogData, recentPosts = [] }) {
                     <div className="tagcloud">
                       <span>Tags:</span>
                       {tags.map((tag, index) => (
-                        <Link key={index} href={`/news?tag=${tag}`}>
+                        <Link key={index} href={`/news?tag=${encodeURIComponent(tag)}`}>
                           {tag}
                         </Link>
                       ))}
@@ -92,7 +101,7 @@ export default function NewsDetailsSection({ blogData, recentPosts = [] }) {
                 <div className="news-widget-categories">
                   <div className="tagcloud">
                     {tags.map((tag, idx) => (
-                      <Link key={idx} href={`/news?tag=${tag}`}>
+                      <Link key={idx} href={`/news?tag=${encodeURIComponent(tag)}`}>
                         {tag}
                       </Link>
                     ))}

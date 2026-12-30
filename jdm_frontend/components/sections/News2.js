@@ -78,8 +78,8 @@ export default function News2() {
                     <div className="author-items">
                       <div className="author-info">
                         <div className="content">
-                          <h6>Admin</h6>
-                          <p>{item.authorName || "Unknown Author"}</p>
+                          <h6>{item.author || "Admin"}</h6>
+                          <p>{item.authorName || "JDM Group"}</p>
                         </div>
                       </div>
                       <Link href={`/news-details/${item.id}`} className="link-btn">

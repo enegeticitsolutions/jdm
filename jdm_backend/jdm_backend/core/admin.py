@@ -166,11 +166,78 @@ class HomePageContentAdmin(admin.ModelAdmin):
 
 
 
+class NewsForm(forms.ModelForm):
+    tags_text = forms.CharField(
+        required=False,
+        label="Tags (comma-separated)",
+        help_text="Enter tags separated by commas, e.g. Logistics, Air Freight, Supply Chain",
+        widget=forms.TextInput(attrs={'style': 'width: 70%;', 'placeholder': 'e.g. Logistics, Air Freight, Customs'}),
+    )
+
+    class Meta:
+        model = News
+        fields = [
+            'title',
+            'category',
+            'date',
+            'tags_text',
+            'image',
+            'short_description',
+            'long_description',
+            'quote',
+            'in_between_image',
+        ]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and isinstance(self.instance.tag, list):
+            self.initial['tags_text'] = ", ".join(str(t) for t in self.instance.tag)
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        tags_text = self.cleaned_data.get('tags_text', '')
+        instance.tag = [t.strip() for t in tags_text.split(',') if t.strip()] if tags_text else []
+        if commit:
+            instance.save()
+        return instance
+
+
 @admin.register(News)
 class BlogAdmin(admin.ModelAdmin):
-    list_display = ('title', 'tag', 'date')
-    search_fields = ('title', 'tag')
-    readonly_fields = ('id',)
+    form = NewsForm
+    list_display = ('title', 'category', 'date', 'tag')
+    list_filter = ('category', 'date')
+    search_fields = ('title', 'category', 'tag')
+    readonly_fields = ('id', 'image_preview', 'in_between_image_preview', 'created_at', 'updated_at')
+    fieldsets = (
+        (None, {
+            'fields': (
+                'id',
+                'title',
+                'category',
+                'date',
+                'tags_text',
+                ('image', 'image_preview'),
+                'short_description',
+                'long_description',
+                'quote',
+                ('in_between_image', 'in_between_image_preview'),
+                ('created_at', 'updated_at'),
+            )
+        }),
+    )
+
+    def image_preview(self, obj):
+        if obj.image:
+            return format_html('<img src="{}" width="150" style="object-fit: contain;" />', obj.image.url)
+        return "-"
+    image_preview.short_description = "Image Preview"
+
+    def in_between_image_preview(self, obj):
+        if obj.in_between_image:
+            return format_html('<img src="{}" width="150" style="object-fit: contain;" />', obj.in_between_image.url)
+        return "-"
+    in_between_image_preview.short_description = "In-Between Image Preview"
 
 
 # About Page Admin Registration

@@ -7,6 +7,8 @@ import Link from "next/link";
 const defaultQuickLinks = [
   { title: "About Us", url: "/about" },
   { title: "Services", url: "/service" },
+  { title: "Industries", url: "/industry" },
+  { title: "News", url: "/news" },
   { title: "Contact Us", url: "/contact" },
   { title: "FAQ’S", url: "/faq" },
 ];

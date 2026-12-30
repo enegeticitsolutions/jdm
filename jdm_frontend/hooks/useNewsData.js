@@ -1,6 +1,28 @@
 // hooks/useNewsData.js
 import { useQuery } from "@tanstack/react-query";
 
+const formatMediaUrl = (path) => {
+  if (!path) return null;
+  if (path.startsWith("http://") || path.startsWith("https://")) {
+    return path;
+  }
+  const base = process.env.NEXT_PUBLIC_API_URL || "";
+  return `${base}${path.startsWith("/") ? "" : "/"}${path}`;
+};
+
+export const normalizeNewsItem = (item) => ({
+  id: item.id,
+  title: item.title,
+  tags: Array.isArray(item.tag) ? item.tag : [],
+  date: item.date,
+  category: item.category || "General",
+  image: formatMediaUrl(item.image) || "/assets/img/news/post-4.jpg",
+  short_description: item.short_description,
+  long_description: item.long_description,
+  quote: item.quote || "",
+  in_between_image: formatMediaUrl(item.in_between_image),
+});
+
 const fetchNewsData = async () => {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000); // Timeout after 8s
@@ -18,19 +40,7 @@ const fetchNewsData = async () => {
     const rawData = await res.json();
     if (rawData.error) throw new Error(rawData.error);
 
-    const normalizedData = rawData.map((item) => ({
-      id: item.id,
-      title: item.title,
-      tags: item.tag,
-      date: item.date,
-      image: `${process.env.NEXT_PUBLIC_API_URL}${item.image}`,
-      short_description: item.short_description,
-      long_description: item.long_description,
-      quote: item.quote,
-      in_between_image: `${process.env.NEXT_PUBLIC_API_URL}${item.in_between_image}`,
-    }));
-
-    return normalizedData;
+    return rawData.map(normalizeNewsItem);
   } catch (err) {
     if (err.name === "AbortError") throw new Error("Request timed out");
     throw err;

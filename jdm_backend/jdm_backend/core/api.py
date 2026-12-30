@@ -298,45 +298,33 @@ def apply_for_job(
 def get_quick_links(request):
     return QuickLink.objects.filter(is_active=True).order_by("position", "id")
 
-# newss
+# News / Blogs
+
+def _serialize_news(request, item):
+    return {
+        "id": item.id,
+        "title": item.title,
+        "tag": item.tag if isinstance(item.tag, list) else [],
+        "date": item.date.isoformat(),
+        "image": build_file_url(request, item.image) or "",
+        "short_description": item.short_description,
+        "long_description": item.long_description,
+        "quote": item.quote,
+        "category": item.category,
+        "in_between_image": build_file_url(request, item.in_between_image) if item.in_between_image else None,
+        "created_at": item.created_at.isoformat(),
+        "updated_at": item.updated_at.isoformat(),
+    }
 
 @api.get("/news/", response=list[NewsSchema])
 def news(request):
-    news = News.objects.all()
-    return [
-        {
-            "id": news.id,
-            "title": news.title,
-            "tag": news.tag,
-            "date": news.date.isoformat(),
-            "image": news.image.url,
-            "short_description": news.short_description,
-            "long_description": news.long_description,
-            "quote": news.quote,
-            "category": news.category,
-            "in_between_image": news.in_between_image.url if news.in_between_image else None,
-            "created_at": news.created_at.isoformat(),
-            "updated_at": news.updated_at.isoformat()
-        } for news in news
-    ]
+    news_items = News.objects.all().order_by("-date", "-created_at")
+    return [_serialize_news(request, item) for item in news_items]
 
 @api.get("/news/{news_id}/", response=NewsSchema)
 def get_news(request, news_id: str):
-    news = get_object_or_404(News, id=news_id)
-    return {
-        "id": news.id,
-        "title": news.title,
-        "tag": news.tag,
-        "date": news.date.isoformat(),
-        "image": news.image.url,
-        "short_description": news.short_description,
-        "long_description": news.long_description,
-        "quote": news.quote,
-        "category": news.category,
-        "in_between_image": news.in_between_image.url if news.in_between_image else None,
-        "created_at": news.created_at.isoformat(),
-        "updated_at": news.updated_at.isoformat()
-    }
+    item = get_object_or_404(News, id=news_id)
+    return _serialize_news(request, item)
 
 # Service Items
 
@@ -459,14 +447,14 @@ def submit_contact_query(request, payload: ContactQuerySchema):
 def list_page_specs(request):
     specs = IndustrySpecification.objects.first()
     if not specs:
-        raise HttpError(404, "Industry Specification not found.")
+        specs = IndustrySpecification.objects.create(is_industry=True)
     return specs
 
 @api.get("/industry/", response=list[IndustrySchema])
 def get_industry(request):
     queryset = Industry.objects.filter(is_active=True)
     if not queryset.exists():
-        return {"detail": "Not found"}, 404
+        return []
 
     # Serialize each Industry object manually
     result = [
